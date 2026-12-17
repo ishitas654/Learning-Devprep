@@ -1,0 +1,470 @@
+[
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "When should you use Redux, and when should you use local state?",
+  "shortAnswer": "Use local state (`useState`) for data one component or a small group needs; use Redux or another global store for data many unrelated components share or that must survive across pages.",
+  "detailedAnswer": "I use local state, `useState`, for things only one component or a small group needs, like an input value or whether a modal is open. I use Redux, or another global store, for data that many unrelated components share or that must survive across pages, like the logged-in user or the cart.\n\nServer data, like product lists, I would keep in TanStack Query, not in Redux.",
+  "difficulty": "Intermediate",
+  "importance": "High",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "redux",
+   "state",
+   "tanstack-query"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "My application is very complex. Where should I use Redux and where should I use state?",
+  "shortAnswer": "Split by ownership: server data in a query library, shared client state in Redux Toolkit or Zustand, everything else local.",
+  "detailedAnswer": "I split it by ownership. Server data goes in a query library. Shared client state, like cart, user and filters used across pages, goes in Redux Toolkit or Zustand. Everything else stays local.\n\nThe rule is to keep state at the lowest level that still needs it, and only move it up when two unrelated parts need the same data.",
+  "difficulty": "Advanced",
+  "importance": "High",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "redux",
+   "state",
+   "architecture"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "What is global updation?",
+  "shortAnswer": "Changing a piece of state that many components read, so every one of them updates at once.",
+  "detailedAnswer": "It means changing a piece of state that many components read, so every one of them updates at once. For example, when I add a phone on the product page, the cart count in the navbar changes too. A local update only affects the component that owns the state.",
+  "difficulty": "Beginner",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "redux",
+   "state"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "A shopping cart is there, so should we use Redux?",
+  "shortAnswer": "Not necessarily, but a cart is a good fit for global state; Redux Toolkit, Zustand or Context with a reducer all work.",
+  "detailedAnswer": "The header shows the count, the product page adds items, and the cart and checkout pages read the list, so the cart is shared state. Redux Toolkit, Zustand or Context with a reducer all work.\n\nIf the cart is saved on the server, the server stays the source of truth, and the frontend only caches it.",
+  "difficulty": "Intermediate",
+  "importance": "High",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "redux",
+   "cart",
+   "state"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "If I delete something from the shopping cart, what happens?",
+  "shortAnswer": "The component dispatches an action like `removeFromCart(productId)`; the reducer returns a new cart without that item and every subscribed component re-renders.",
+  "detailedAnswer": "The component dispatches an action, like `removeFromCart(productId)`. The reducer returns a new cart without that item. Every component that reads the cart, like the header count, the item list and the total, re-renders with the new data.",
+  "difficulty": "Intermediate",
+  "importance": "High",
+  "codeExample": "const cartSlice = createSlice({\n  name: 'cart',\n  initialState: { items: [] },\n  reducers: {\n    addToCart: (state, { payload }) => { state.items.push(payload); },\n    removeFromCart: (state, { payload: id }) => {\n      state.items = state.items.filter((i) => i.id !== id);\n    },\n  },\n});\nexport const { addToCart, removeFromCart } = cartSlice.actions;\n\n// in a component\nconst dispatch = useDispatch();\n<button onClick={() => dispatch(removeFromCart(product.id))}>Remove</button>",
+  "codeLanguage": "javascript",
+  "output": null,
+  "tags": [
+   "redux",
+   "reducer",
+   "cart"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "Why does Redux work that way (single store, reducers)?",
+  "shortAnswer": "The cart lives in one place and the reducer is the only code that changes it, so changes are predictable and traceable.",
+  "detailedAnswer": "Because the cart lives in one place, and the reducer is the only code that changes it. No component edits another component's data directly. That makes changes predictable, and it is easy to trace what changed and why, using the Redux DevTools.",
+  "difficulty": "Intermediate",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "redux",
+   "devtools",
+   "architecture"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "Should the removed quantity go back into the main stock as well?",
+  "shortAnswer": "Not in the frontend: the cart is the customer's selection and stock belongs to the backend.",
+  "detailedAnswer": "Not in the frontend. The cart is the customer's selection, and the stock count belongs to the backend. Stock usually drops when the order is placed.\n\nIf the backend reserves stock as soon as an item is added, then removing the item needs an API call to release the reservation. I would confirm that with the backend team rather than assume.",
+  "difficulty": "Advanced",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "cart",
+   "backend",
+   "scenario"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "What is the difference between Redux and props?",
+  "shortAnswer": "Props pass data explicitly from parent to child one level at a time; Redux is a store any component can read or update directly.",
+  "detailedAnswer": "Props pass data explicitly from a parent to its child, one level at a time. Redux is a store that any component can read or update directly, without passing data through the tree.\n\nProps are great for parent-child relationships. Redux is for shared state across distant parts of the app.",
+  "difficulty": "Beginner",
+  "importance": "High",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "redux",
+   "props"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "E-commerce: I add a phone, apply a card offer, then delete the phone. What would be in my components?",
+  "shortAnswer": "Add dispatches `addToCart`; the offer code goes in global state with the discount derived by a selector; deleting the phone re-checks the offer automatically.",
+  "detailedAnswer": "1. Add phone: the product card's button dispatches `addToCart`. The cart slice updates its items, count and subtotal. The card's selected colour or quantity can stay local.\n\n2. Apply card offer: the offer code is an input in the checkout or cart summary. The applied offer goes into global state, and the discount is calculated with a selector from the cart and the offer.\n\n3. Delete phone: the item is removed from the cart. The offer is checked again, because it may no longer meet a minimum order value. The discount updates automatically because it is derived.",
+  "difficulty": "Advanced",
+  "importance": "High",
+  "codeExample": "const selectSubtotal = (s) => s.cart.items.reduce((t, i) => t + i.price * i.qty, 0);\nconst selectDiscount = (s) => {\n  const offer = s.cart.offer;                 // store only the code\n  const subtotal = selectSubtotal(s);\n  return offer && subtotal >= offer.minOrder ? subtotal * offer.percent / 100 : 0;\n};\nconst selectTotal = (s) => selectSubtotal(s) - selectDiscount(s);",
+  "codeLanguage": "javascript",
+  "output": null,
+  "tags": [
+   "redux",
+   "selectors",
+   "scenario"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "For adding to a cart, do we need Redux?",
+  "shortAnswer": "Not strictly; we need shared state, which Redux, Zustand or Context with `useReducer` can all provide.",
+  "detailedAnswer": "Not strictly. We need shared state, because the cart is read in the navbar and the cart page. Redux, Zustand or Context with `useReducer` can all hold it. Redux only makes sense if the cart is used in several places.",
+  "difficulty": "Beginner",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "redux",
+   "context",
+   "state"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "After I apply a card offer, what changes?",
+  "shortAnswer": "The offer is saved and the cart total is recalculated; store only the offer code and derive the discount.",
+  "detailedAnswer": "The offer is saved, and the cart total is recalculated. I store only the offer ID or code, not the discount amount, because the amount can always be derived from the current cart. That avoids stale totals.",
+  "difficulty": "Intermediate",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "derived-state",
+   "redux",
+   "selectors"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "Do I need to store the card offer globally?",
+  "shortAnswer": "Only if more than one part of the app uses it; otherwise local state is enough.",
+  "detailedAnswer": "Only if more than one part of the app uses it, like the cart summary, the checkout page and the header. If only the checkout page uses it, local state is enough. Either way, I store the offer code and calculate the discount from it.",
+  "difficulty": "Beginner",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "state",
+   "redux"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Redux, State and Props",
+  "title": "Can we use props instead of Redux?",
+  "shortAnswer": "For a small app with a shallow tree, yes; once many levels or unrelated components need the data, move it to global state.",
+  "detailedAnswer": "For a small app with a shallow component tree, yes. Once the cart is needed in many levels or in unrelated components, props would have to pass through many components that do not use them (prop drilling). That is the point where I would move the cart to global state.",
+  "difficulty": "Beginner",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "props",
+   "prop-drilling",
+   "redux"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Context API",
+  "title": "Does the Context API store the state?",
+  "shortAnswer": "No. Context only passes a value down the tree; the state is held by a component using `useState` or `useReducer`.",
+  "detailedAnswer": "No. Context does not store state by itself. It passes a value down the tree. The state is held in a component using `useState` or `useReducer`, usually in a Provider, and Context delivers that value to any consumer that needs it.",
+  "difficulty": "Intermediate",
+  "importance": "High",
+  "codeExample": "const ThemeContext = createContext(null);\n\nfunction ThemeProvider({ children }) {\n  const [theme, setTheme] = useState('light');          // state lives here\n  return (\n    <ThemeContext.Provider value={{ theme, setTheme }}>\n      {children}\n    </ThemeContext.Provider>\n  );\n}\n\nconst { theme, setTheme } = useContext(ThemeContext);",
+  "codeLanguage": "javascript",
+  "output": null,
+  "tags": [
+   "context",
+   "state"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Context API",
+  "title": "Is Context API not two-way communication?",
+  "shortAnswer": "The value flows one way, from Provider to consumers, but consumers can call a function in the value to ask the Provider to update.",
+  "detailedAnswer": "It is one-way in the sense that the value flows from the Provider down to consumers. But consumers can send changes back up by calling a function that the Provider puts in the value, like `setTheme` or `dispatch`. The provider updates its state, and the new value flows back down. So the loop goes through the Provider, rather than being a separate two-way channel.",
+  "difficulty": "Intermediate",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "context",
+   "data-flow"
+  ]
+ },
+ {
+  "module": "nodejs",
+  "category": "Threads and workers",
+  "title": "If I want to run multiple threads in Node.js, can I?",
+  "shortAnswer": "Yes, with the `worker_threads` module; each worker is a separate thread with its own V8 instance and event loop.",
+  "detailedAnswer": "Yes, with the `worker_threads` module. Each worker is a separate thread with its own V8 instance and event loop. It is useful for CPU-heavy work, like image processing, hashing or parsing a very large file, so the main thread stays free to handle requests.",
+  "difficulty": "Intermediate",
+  "importance": "High",
+  "codeExample": "import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';\n\nif (isMainThread) {\n  const worker = new Worker(new URL(import.meta.url), { workerData: 40 });\n  worker.on('message', (result) => console.log('fib =', result));\n} else {\n  const fib = (n) => (n < 2 ? n : fib(n - 1) + fib(n - 2));\n  parentPort.postMessage(fib(workerData));\n}",
+  "codeLanguage": "javascript",
+  "output": "fib = 102334155",
+  "tags": [
+   "worker-threads",
+   "concurrency"
+  ]
+ },
+ {
+  "module": "nodejs",
+  "category": "Threads and workers",
+  "title": "What does a worker do in Node.js?",
+  "shortAnswer": "A worker runs JavaScript in a separate thread and communicates with the main thread through `postMessage`; it helps with CPU-bound work, not I/O.",
+  "detailedAnswer": "A worker runs JavaScript in a separate thread. The main thread sends it data with `postMessage`, and the worker sends the result back the same way. Workers do not help with I/O, because Node already handles that asynchronously. They help with CPU-bound work.",
+  "difficulty": "Intermediate",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "worker-threads",
+   "cpu-bound"
+  ]
+ },
+ {
+  "module": "nodejs",
+  "category": "Threads and workers",
+  "title": "If Node.js is single-threaded, how do other threads exist?",
+  "shortAnswer": "Your JavaScript runs on one main thread, but libuv keeps a thread pool (default four) for file system, DNS, crypto and compression work.",
+  "detailedAnswer": "Your JavaScript runs on one main thread. Under that, libuv keeps a thread pool, by default four threads, for things like file system access, DNS, crypto and compression. The OS handles most network I/O. So there were always threads behind the scenes. Workers let you run your own JavaScript in additional threads.",
+  "difficulty": "Advanced",
+  "importance": "High",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "libuv",
+   "event-loop",
+   "threads"
+  ]
+ },
+ {
+  "module": "nodejs",
+  "category": "Threads and workers",
+  "title": "How can multiple threads work together in the same Node.js process?",
+  "shortAnswer": "They communicate by message passing with `postMessage`, or share memory with a `SharedArrayBuffer` coordinated by `Atomics`.",
+  "detailedAnswer": "They communicate by message passing with `postMessage`, which copies the data. For shared memory, workers can use a `SharedArrayBuffer` with `Atomics` to coordinate access safely.\n\nFor many similar tasks, I would use a worker pool to limit how many threads run at once. To scale an HTTP server across CPU cores, I would use the `cluster` module or several processes, because those are separate processes rather than threads.",
+  "difficulty": "Advanced",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "worker-threads",
+   "sharedarraybuffer",
+   "cluster"
+  ]
+ },
+ {
+  "module": "javascript",
+  "category": "Objects",
+  "title": "How can one object property be immutable while the others stay editable?",
+  "shortAnswer": "Use `Object.defineProperty` on that property with `writable: false`; `Object.freeze` would lock every property.",
+  "detailedAnswer": "I use `Object.defineProperty` for that one property. `Object.freeze` would lock every property, which is not what I want here. Setting `configurable` to false also stops anyone deleting the property or redefining it.",
+  "difficulty": "Intermediate",
+  "importance": "Medium",
+  "codeExample": "const user = { id: 1, name: 'Asha' };\nObject.defineProperty(user, 'id', { writable: false, configurable: false });\n\nuser.name = 'Ravi'; // allowed\nuser.id = 99;       // ignored, or a TypeError in strict mode\nconsole.log(user);",
+  "codeLanguage": "javascript",
+  "output": "{ id: 1, name: 'Ravi' }",
+  "tags": [
+   "objects",
+   "immutability"
+  ]
+ },
+ {
+  "module": "javascript",
+  "category": "Arrays",
+  "title": "forEach() vs filter(): differences, use cases and performance.",
+  "shortAnswer": "`forEach` runs a function per item for side effects and returns nothing; `filter` returns a new array of the items that pass a test.",
+  "detailedAnswer": "`forEach` runs a function for each item for its side effects, and it returns nothing. `filter` returns a new array with only the items that pass a test. I use `filter` when I need a subset, and `forEach` when I just need to do something with each item, like logging or updating the DOM.\n\nBoth are O(n), and `filter` allocates a new array, so for huge arrays I would avoid creating extra arrays I do not need. Also, `forEach` cannot break early, so for early exit I would use a `for...of` loop or `some`.",
+  "difficulty": "Beginner",
+  "importance": "High",
+  "codeExample": "const nums = [1, 2, 3, 4];\nconst evens = nums.filter((n) => n % 2 === 0);   // [2, 4]\nconst r = nums.forEach((n) => console.log(n));    // returns undefined\nconsole.log(evens, r);",
+  "codeLanguage": "javascript",
+  "output": "1\n2\n3\n4\n[ 2, 4 ] undefined",
+  "tags": [
+   "arrays",
+   "filter",
+   "foreach"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Performance optimization",
+  "title": "How would you optimise images in a React application?",
+  "shortAnswer": "Use modern formats (WebP/AVIF), responsive `srcset`, lazy loading, explicit width/height and a CDN.",
+  "detailedAnswer": "I would use modern formats like WebP or AVIF, and serve several sizes with `srcset` and `sizes` so phones do not download desktop images. I would lazy-load images below the fold with `loading=\"lazy\"`, set `width` and `height` to prevent layout shift, and serve them from a CDN, ideally with on-the-fly resizing.\n\nI would also preload the main hero image, since it is usually the Largest Contentful Paint.",
+  "difficulty": "Intermediate",
+  "importance": "High",
+  "codeExample": "<img\n  src=\"/img/hero-800.webp\"\n  srcSet=\"/img/hero-480.webp 480w, /img/hero-800.webp 800w, /img/hero-1600.webp 1600w\"\n  sizes=\"(max-width: 600px) 100vw, 800px\"\n  width=\"800\" height=\"450\"\n  loading=\"lazy\"\n  alt=\"Product hero\"\n/>",
+  "codeLanguage": "html",
+  "output": null,
+  "tags": [
+   "performance",
+   "images",
+   "web-vitals"
+  ]
+ },
+ {
+  "module": "git-cicd",
+  "category": "CI/CD",
+  "title": "How can you reduce deployment pipeline issues?",
+  "shortAnswer": "Build once and promote the same artifact through every environment, pin versions, fail early, and keep a rollback path.",
+  "detailedAnswer": "I would build once and promote the same artifact through each environment, so what gets tested is what gets deployed. I would pin the Node version and use a lock file, so local and CI builds match. Environment variables are injected at deploy time, and the pipeline fails early if one is missing.\n\nI would run lint, tests and a preview deployment on each pull request, add health checks and a rollback path, and make sure the SPA routing and CDN cache are set up correctly after each release.",
+  "difficulty": "Advanced",
+  "importance": "High",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "ci-cd",
+   "deployment",
+   "devops"
+  ]
+ },
+ {
+  "module": "git-cicd",
+  "category": "CI/CD",
+  "title": "What is a SIT environment, and why is it important?",
+  "shortAnswer": "SIT (System Integration Testing) is a shared environment where the frontend runs against real backend services before UAT and production.",
+  "detailedAnswer": "SIT means System Integration Testing. It is a shared test environment where the frontend runs against real backend services, databases and third-party integrations, before user acceptance testing and production. Its order is usually DEV, then SIT, then UAT, then PROD.\n\nIt matters because it catches problems that unit tests miss, like API contract mismatches, authentication issues and wrong data shapes.",
+  "difficulty": "Beginner",
+  "importance": "Medium",
+  "codeExample": null,
+  "codeLanguage": null,
+  "output": null,
+  "tags": [
+   "environments",
+   "testing",
+   "sit"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Output-based questions",
+  "title": "Output question: two state updates in one click",
+  "shortAnswer": "Both updates use the same stale value (0), so `c` becomes 1, not 2; use the functional updater to get 2.",
+  "detailedAnswer": "Both updates use the same stale value, 0, because state is a snapshot of the current render and updates are batched. After one click `c` becomes 1, not 2. Using `setC(prev => prev + 1)` twice gives 2.",
+  "difficulty": "Intermediate",
+  "importance": "High",
+  "codeExample": "const [c, setC] = useState(0);\nconst inc = () => {\n  setC(c + 1);\n  setC(c + 1);          // both use c = 0\n};\n// fix: setC((prev) => prev + 1); twice",
+  "codeLanguage": "javascript",
+  "output": "After one click: c = 1\nWith functional updates: c = 2",
+  "tags": [
+   "hooks",
+   "usestate",
+   "batching"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Output-based questions",
+  "title": "Output question: useEffect with an empty dependency array",
+  "shortAnswer": "It logs once after the first render; in development Strict Mode runs it twice to expose missing cleanups.",
+  "detailedAnswer": "It logs once after the first render. In development with Strict Mode, React runs it twice to find missing cleanups, so I would expect two logs in dev, and one in production.",
+  "difficulty": "Beginner",
+  "importance": "High",
+  "codeExample": "useEffect(() => {\n  console.log('mounted');\n}, []);",
+  "codeLanguage": "javascript",
+  "output": "mounted        (dev + StrictMode: logged twice; production: once)",
+  "tags": [
+   "hooks",
+   "useeffect",
+   "strict-mode"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Output-based questions",
+  "title": "Output question: stale value inside setInterval",
+  "shortAnswer": "The interval keeps the `count` from the first render, so it always logs 0; use the functional updater, add the dependency, or use a ref.",
+  "detailedAnswer": "The interval keeps the `count` from the first render, so it always logs 0. The fix is the functional updater, or adding `count` to the dependencies, or storing it in a ref.",
+  "difficulty": "Advanced",
+  "importance": "High",
+  "codeExample": "useEffect(() => {\n  const id = setInterval(() => console.log(count), 1000);\n  return () => clearInterval(id);\n}, []);",
+  "codeLanguage": "javascript",
+  "output": "0\n0\n0 …  (always the initial count)",
+  "tags": [
+   "hooks",
+   "closures",
+   "useeffect"
+  ]
+ },
+ {
+  "module": "react",
+  "category": "Output-based questions",
+  "title": "Output question: effect order between parent and child",
+  "shortAnswer": "Render order is parent then child, but effects run after rendering in child-first order.",
+  "detailedAnswer": "During a mount, the child's effects run before the parent's. The parent's render is logged before the child's render, but effects run after rendering, in child-first order.",
+  "difficulty": "Advanced",
+  "importance": "Medium",
+  "codeExample": "function Parent() {\n  console.log('parent render');\n  useEffect(() => console.log('parent effect'), []);\n  return <Child />;\n}\nfunction Child() {\n  console.log('child render');\n  useEffect(() => console.log('child effect'), []);\n  return null;\n}",
+  "codeLanguage": "javascript",
+  "output": "parent render\nchild render\nchild effect\nparent effect",
+  "tags": [
+   "hooks",
+   "useeffect",
+   "lifecycle"
+  ]
+ }
+]

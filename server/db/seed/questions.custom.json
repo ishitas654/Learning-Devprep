@@ -1,0 +1,475 @@
+[
+  {
+    "module": "javascript", "category": "Notes: Core concepts",
+    "title": "What is the difference between event bubbling and event capturing?",
+    "shortAnswer": "Capturing travels from the outermost ancestor down to the target; bubbling travels from the target back up to the outermost ancestor.",
+    "detailedAnswer": "An event goes through three phases: capture (window → document → ... → target's parent), target, and bubble (target's parent → ... → window).\n\n- Listeners are bubble-phase by default; pass `{ capture: true }` as the third argument to listen during capture.\n- `event.target` is the element that started the event and never changes; `event.currentTarget` (or `this`) is the element whose handler is running.\n- `event.stopPropagation()` stops the event travelling further; `event.preventDefault()` only cancels the default browser action.\n- Event delegation relies on bubbling: attach one listener to a parent and inspect `event.target`.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "const form = document.querySelector('form');\nconst div = form.querySelector('div');\nconst p = div.querySelector('p');\n\nfor (const el of [form, div, p]) {\n  el.addEventListener('click', () => console.log('bubble', el.tagName));\n  el.addEventListener('click', () => console.log('capture', el.tagName), { capture: true });\n}\n// click on <p>",
+    "codeLanguage": "javascript",
+    "output": "capture FORM\ncapture DIV\ncapture P\nbubble P\nbubble DIV\nbubble FORM",
+    "tags": ["events", "dom", "bubbling"]
+  },
+  {
+    "module": "javascript", "category": "Notes: Core concepts",
+    "title": "What is the difference between a memory leak and garbage collection?",
+    "shortAnswer": "Garbage collection automatically frees memory that is no longer reachable; a memory leak is memory that is still reachable by accident, so the collector can never free it.",
+    "detailedAnswer": "JavaScript engines use mark-and-sweep: starting from roots (globals, the call stack) the collector marks everything reachable and frees the rest. A leak is therefore a *reference you forgot to drop*.\n\nCommon causes:\n- Accidental globals (assigning to an undeclared variable).\n- Timers and intervals that are never cleared.\n- Event listeners that are never removed.\n- Closures that keep large objects alive.\n- Detached DOM nodes still referenced from JavaScript.\n\nFix: remove listeners, `clearInterval`/`clearTimeout`, use `WeakMap`/`WeakSet` for per-object metadata, and find leaks with the Chrome DevTools Memory profiler (heap snapshots).",
+    "difficulty": "Advanced", "importance": "High",
+    "codeExample": "function startPolling() {\n  const hugeData = new Array(1e6).fill('x');\n  // Leak: the interval keeps `hugeData` alive forever\n  const id = setInterval(() => console.log(hugeData.length), 1000);\n  return () => clearInterval(id); // call this to release it\n}",
+    "codeLanguage": "javascript", "output": null,
+    "tags": ["memory", "garbage-collection", "performance"]
+  },
+  {
+    "module": "javascript", "category": "Notes: Core concepts",
+    "title": "What is the difference between const and Object.freeze()?",
+    "shortAnswer": "`const` prevents re-assigning the variable; `Object.freeze()` prevents changing the object's own properties.",
+    "detailedAnswer": "`const` creates an immutable *binding*. The object it points to can still be mutated. `Object.freeze(obj)` makes the *value* immutable: properties can't be added, removed or changed, but only one level deep (it is a shallow freeze). In strict mode, violating a frozen object throws a TypeError; otherwise it silently fails.\n\nFor deep immutability freeze recursively or use a library such as Immer.",
+    "difficulty": "Beginner", "importance": "Medium",
+    "codeExample": "const user = { name: 'Ishita', address: { city: 'Vadodara' } };\nuser.name = 'Riya';            // allowed: const only locks the binding\n\nObject.freeze(user);\nuser.name = 'Changed';         // ignored (TypeError in strict mode)\nuser.address.city = 'Surat';   // allowed: freeze is shallow\n\nconsole.log(user.name, user.address.city);",
+    "codeLanguage": "javascript", "output": "Riya Surat",
+    "tags": ["immutability", "const", "es6"]
+  },
+  {
+    "module": "javascript", "category": "Notes: Core concepts",
+    "title": "How does implicit type coercion work? Predict these outputs.",
+    "shortAnswer": "With `+`, if either operand is a string the other is converted to a string; with `-`, `*` and `/`, operands are converted to numbers.",
+    "detailedAnswer": "Coercion is JavaScript's automatic conversion between types when operands differ.\n\n- `+` concatenates if either side is a string, evaluating left to right.\n- Unary `+` converts to a number.\n- `-`, `*`, `/` always convert to numbers.\n- Logical operators return one of their operands, not a boolean: `||` returns the first truthy value, `&&` the first falsy value (or the last operand).\n- Falsy values: `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined`, `NaN`.\n\nPrefer `===` and explicit conversions (`Number(x)`, `String(x)`) in production code.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "console.log(3 + '3');            // '33'\nconsole.log(3 - '3');            // 0\nconsole.log(20 + 30 + 'Hii');    // '50Hii'\nconsole.log(+'10' + +'5');       // 15\nconsole.log(+'10' + '5');        // '105'\nconsole.log(0 || null || 'hello' || 42);  // 'hello'\nconsole.log(5 && 'Hello' && null && 42);  // null\nconsole.log((10, 20, 30));       // 30 (comma operator)",
+    "codeLanguage": "javascript", "output": "33\n0\n50Hii\n15\n105\nhello\nnull\n30",
+    "tags": ["coercion", "operators", "truthy-falsy"]
+  },
+  {
+    "module": "javascript", "category": "Notes: Core concepts",
+    "title": "What is the difference between Object.create() and Object.assign()?",
+    "shortAnswer": "`Object.create(proto)` makes a new object whose prototype is `proto`; `Object.assign(target, ...sources)` copies own enumerable properties onto an existing target.",
+    "detailedAnswer": "`Object.create` is about *inheritance*: properties of the prototype are reachable through the chain but not copied. `Object.assign` is about *copying*: it performs a shallow copy of own enumerable properties and returns the mutated target (use `{}` as the target to avoid mutating anything).",
+    "difficulty": "Intermediate", "importance": "Medium",
+    "codeExample": "const person = {\n  name: 'ishita',\n  hello() { console.log(`My name is ${this.name}, roll no ${this.rollno}`); }\n};\nconst data = Object.create(person);\ndata.name = 'Ishi';\ndata.rollno = 20;\ndata.hello();\n\nconst target = { a: 1, b: 2 };\nconst result = Object.assign(target, { b: 3, c: 5 });\nconsole.log(target, target === result);",
+    "codeLanguage": "javascript", "output": "My name is Ishi, roll no 20\n{ a: 1, b: 3, c: 5 } true",
+    "tags": ["objects", "prototypes", "copying"]
+  },
+  {
+    "module": "javascript", "category": "Notes: Core concepts",
+    "title": "What do `use strict` and strict mode change?",
+    "shortAnswer": "Strict mode turns silent mistakes into thrown errors, for example using an undeclared variable.",
+    "detailedAnswer": "Enable it with the string `\"use strict\"` at the top of a script or function (ES modules and classes are strict automatically).\n\nNot allowed in strict mode:\n- Using an undeclared variable or object.\n- Deleting variables, functions or non-configurable properties.\n- Duplicate parameter names.\n- Using `arguments` or `eval` as identifiers.\n- `this` inside a plain function call is `undefined` instead of the global object.",
+    "difficulty": "Beginner", "importance": "Medium",
+    "codeExample": "function broken() {\n  'use strict';\n  y = 3.14; // ReferenceError: y is not defined\n}\nbroken();",
+    "codeLanguage": "javascript", "output": "ReferenceError: y is not defined",
+    "tags": ["strict-mode", "errors"]
+  },
+  {
+    "module": "javascript", "category": "Notes: Programs",
+    "title": "Convert between arrays, strings and objects (split, join, Object.entries)",
+    "shortAnswer": "Use `split` / `join` for string↔array, and `Object.keys/values/entries` / `Object.fromEntries` for object↔array.",
+    "detailedAnswer": "- `arr.join(sep)` and `arr.toString()` turn an array into a string.\n- `str.split(sep)` and `Array.from(str)` turn a string into an array (`split()` with no separator returns the whole string as one element).\n- `Object.keys`, `Object.values`, `Object.entries` turn an object into arrays.\n- `Object.fromEntries(entries)` turns key/value pairs back into an object.",
+    "difficulty": "Beginner", "importance": "Medium",
+    "codeExample": "const data = { a: 'valueOfa', b: 'valueOfb', c: 'valueOfc' };\nconsole.log([Object.keys(data), Object.values(data)]);\n\nconsole.log('How are you'.split(' '));\nconsole.log(['Banana', 'Orange'].join(' * '));\nconsole.log(Object.fromEntries([['x', 1], ['y', 2]]));\nconsole.log('ishita'.split('').reverse().join(''));",
+    "codeLanguage": "javascript",
+    "output": "[ [ 'a', 'b', 'c' ], [ 'valueOfa', 'valueOfb', 'valueOfc' ] ]\n[ 'How', 'are', 'you' ]\nBanana * Orange\n{ x: 1, y: 2 }\natihsi",
+    "tags": ["arrays", "strings", "objects", "coding"]
+  },
+  {
+    "module": "javascript", "category": "Notes: Programs",
+    "title": "Remove duplicate characters / find characters that occur only once in a string",
+    "shortAnswer": "Use a `Set` to keep first occurrences, or count characters in an object and keep those with a count of 1.",
+    "detailedAnswer": "Two different questions are often mixed up:\n\n1. *Remove duplicates, keep one copy*: `[...new Set(str)].join('')`.\n2. *Remove every character that repeats* (keep only unique ones): count frequencies first, then filter where the count is 1.\n\nBoth run in O(n).",
+    "difficulty": "Beginner", "importance": "Medium",
+    "codeExample": "const str = 'ishitashah';\n\nconsole.log([...new Set(str)].join(''));\n\nconst count = {};\nfor (const ch of str) count[ch] = (count[ch] || 0) + 1;\nconsole.log(count);\nconsole.log(Object.keys(count).filter((k) => count[k] === 1));",
+    "codeLanguage": "javascript",
+    "output": "ishta\n{ i: 2, s: 2, h: 3, t: 1, a: 2 }\n[ 't' ]",
+    "tags": ["strings", "set", "coding"]
+  },
+  {
+    "module": "javascript", "category": "Notes: Programs",
+    "title": "Generate a numeric OTP of a given length",
+    "shortAnswer": "Build the string digit by digit with a random integer from 0–9; for real authentication use a cryptographically secure source.",
+    "detailedAnswer": "`Math.random()` is fine for demos but is **not** cryptographically secure. For real OTPs use `crypto.randomInt` (Node.js) or `crypto.getRandomValues` (browser), store only a hash of the code with an expiry, and rate-limit verification attempts.",
+    "difficulty": "Beginner", "importance": "Low",
+    "codeExample": "function generateOtp(length) {\n  let otp = '';\n  for (let i = 0; i < length; i++) {\n    otp += Math.floor(Math.random() * 10).toString();\n  }\n  return otp;\n}\nconsole.log(generateOtp(4));\n\n// Node.js, secure version\nimport { randomInt } from 'node:crypto';\nconst secureOtp = (n) => Array.from({ length: n }, () => randomInt(0, 10)).join('');",
+    "codeLanguage": "javascript", "output": "4817",
+    "tags": ["security", "coding", "random"]
+  },
+
+  {
+    "module": "react", "category": "Hooks",
+    "title": "How do you build a custom hook? Write a useDebounce hook.",
+    "shortAnswer": "A custom hook is a function whose name starts with `use` that composes other hooks to reuse stateful logic.",
+    "detailedAnswer": "Custom hooks share *logic*, not state: each component calling the hook gets its own state. `useDebounce` delays updating a value until the user stops changing it, which is ideal for search inputs that trigger network requests. Always return the cleanup function from `useEffect` so a pending timer is cancelled on every change and on unmount.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "import { useEffect, useState } from 'react';\n\nexport function useDebounce<T>(value: T, delay = 300): T {\n  const [debounced, setDebounced] = useState(value);\n  useEffect(() => {\n    const id = setTimeout(() => setDebounced(value), delay);\n    return () => clearTimeout(id);\n  }, [value, delay]);\n  return debounced;\n}\n\n// usage\nconst [text, setText] = useState('');\nconst query = useDebounce(text, 400);",
+    "codeLanguage": "typescript", "output": null,
+    "tags": ["hooks", "custom-hooks", "debounce"]
+  },
+  {
+    "module": "react", "category": "Hooks",
+    "title": "Why does this useEffect log a stale value? Fix the stale closure.",
+    "shortAnswer": "The effect captured `count` from the render in which it was created; add it to the dependency array or use a functional state update.",
+    "detailedAnswer": "Every render creates new functions that close over *that render's* props and state. An effect with `[]` dependencies runs once, so its callback keeps seeing the initial values forever. Fixes: list real dependencies (and let the ESLint rule help), use the functional form `setCount(c => c + 1)`, or keep the latest value in a `useRef`.",
+    "difficulty": "Advanced", "importance": "High",
+    "codeExample": "function Counter() {\n  const [count, setCount] = useState(0);\n\n  // Bug: always logs 0 and always sets 1\n  useEffect(() => {\n    const id = setInterval(() => setCount(count + 1), 1000);\n    return () => clearInterval(id);\n  }, []);\n\n  // Fix: functional update, no stale dependency\n  useEffect(() => {\n    const id = setInterval(() => setCount((c) => c + 1), 1000);\n    return () => clearInterval(id);\n  }, []);\n}",
+    "codeLanguage": "javascript", "output": null,
+    "tags": ["hooks", "closures", "useEffect"]
+  },
+
+  {
+    "module": "vue", "category": "Fundamentals",
+    "title": "What is Vue.js and how does its reactivity system work?",
+    "shortAnswer": "Vue is a progressive framework for building UIs; its reactivity system tracks which reactive values a render/effect reads and re-runs it when they change.",
+    "detailedAnswer": "In Vue 3 reactivity is built on JavaScript `Proxy`. `reactive()` wraps an object, `ref()` wraps a primitive in `{ value }`. When an effect (a component render, a `computed`, a `watchEffect`) reads a reactive property, Vue records that dependency; setting the property later triggers only the effects that depend on it. This fine-grained tracking means Vue rarely needs manual memoisation.",
+    "difficulty": "Beginner", "importance": "High",
+    "codeExample": "<script setup>\nimport { ref, computed } from 'vue';\n\nconst count = ref(0);\nconst double = computed(() => count.value * 2);\n</script>\n\n<template>\n  <button @click=\"count++\">{{ count }} × 2 = {{ double }}</button>\n</template>",
+    "codeLanguage": "html", "output": "Clicking the button 3 times shows: 3 × 2 = 6",
+    "tags": ["reactivity", "ref", "computed"]
+  },
+  {
+    "module": "vue", "category": "Fundamentals",
+    "title": "What is the difference between ref() and reactive()?",
+    "shortAnswer": "`ref` holds any value (accessed via `.value` in script), while `reactive` makes an object deeply reactive and is accessed directly.",
+    "detailedAnswer": "- `ref(x)` works for primitives and objects; templates unwrap `.value` automatically.\n- `reactive(obj)` only accepts objects/arrays/Maps/Sets, and destructuring its properties loses reactivity (use `toRefs`).\n- Replacing a whole `reactive` object variable breaks the connection; replacing `ref.value` is fine.\n\nMany teams default to `ref` for consistency.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "const n = ref(1);\nn.value++;\n\nconst state = reactive({ user: { name: 'Ishita' }, items: [] });\nstate.user.name = 'Riya';\n\nconst { user } = toRefs(state); // keeps reactivity",
+    "codeLanguage": "javascript", "output": null, "tags": ["ref", "reactive", "composition-api"]
+  },
+  {
+    "module": "vue", "category": "Fundamentals",
+    "title": "Compare computed properties, watchers and methods.",
+    "shortAnswer": "`computed` is a cached derived value, `watch` runs side effects when a source changes, and a method runs every time it is called.",
+    "detailedAnswer": "Use `computed` for values derived from state (cached until dependencies change and must be side-effect free). Use `watch` / `watchEffect` to perform side effects such as API calls or localStorage writes in response to a change. Methods are for event handlers and logic that should always re-run.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "const first = ref('Ishita');\nconst last = ref('Shah');\nconst full = computed(() => `${first.value} ${last.value}`);\n\nwatch(full, (value, old) => {\n  console.log(`name changed from ${old} to ${value}`);\n});",
+    "codeLanguage": "javascript", "output": null, "tags": ["computed", "watch"]
+  },
+  {
+    "module": "vue", "category": "Components",
+    "title": "How do props, emits and v-model work between parent and child components?",
+    "shortAnswer": "Data flows down through props and up through emitted events; `v-model` is sugar for a prop plus an `update:` event.",
+    "detailedAnswer": "Props are read-only in the child. To change parent state the child emits an event. In Vue 3.4+ `defineModel()` removes the boilerplate for two-way bindings. Use `provide`/`inject` for deep trees and Pinia for global state.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "<!-- Child.vue -->\n<script setup>\nconst model = defineModel();\n</script>\n<template>\n  <input :value=\"model\" @input=\"model = $event.target.value\" />\n</template>\n\n<!-- Parent.vue -->\n<Child v-model=\"search\" />",
+    "codeLanguage": "html", "output": null, "tags": ["props", "emits", "v-model"]
+  },
+  {
+    "module": "vue", "category": "Components",
+    "title": "What is the difference between v-if and v-show?",
+    "shortAnswer": "`v-if` adds or removes the element from the DOM; `v-show` keeps it and toggles `display: none`.",
+    "detailedAnswer": "`v-if` has higher toggle cost (creates/destroys components) but zero cost when false; use it when the condition rarely changes. `v-show` is cheap to toggle but always renders initially; use it for frequent toggles. `v-show` does not work on `<template>` and cannot be combined with `v-else`.",
+    "difficulty": "Beginner", "importance": "Medium",
+    "codeExample": "<p v-if=\"loggedIn\">Welcome back</p>\n<p v-else>Please sign in</p>\n<div v-show=\"menuOpen\">Menu</div>",
+    "codeLanguage": "html", "output": null, "tags": ["directives", "v-if"]
+  },
+  {
+    "module": "vue", "category": "State management",
+    "title": "What is Pinia and why is it preferred over Vuex?",
+    "shortAnswer": "Pinia is Vue's official store: simpler API (no mutations), first-class TypeScript support and modular stores.",
+    "detailedAnswer": "A Pinia store defines `state`, `getters` (computed) and `actions` (sync or async). There are no mutations, stores are tree-shakable and can be used in or outside components, and devtools support is built in. Vuex is in maintenance mode.",
+    "difficulty": "Intermediate", "importance": "Medium",
+    "codeExample": "import { defineStore } from 'pinia';\n\nexport const useCart = defineStore('cart', {\n  state: () => ({ items: [] }),\n  getters: { total: (s) => s.items.reduce((t, i) => t + i.price, 0) },\n  actions: { add(item) { this.items.push(item); } },\n});",
+    "codeLanguage": "javascript", "output": null, "tags": ["pinia", "state-management"]
+  },
+  {
+    "module": "vue", "category": "Lifecycle",
+    "title": "List the Vue 3 lifecycle hooks and when each runs.",
+    "shortAnswer": "`onBeforeMount`, `onMounted`, `onBeforeUpdate`, `onUpdated`, `onBeforeUnmount`, `onUnmounted` (plus `onErrorCaptured`, `onActivated`...).",
+    "detailedAnswer": "In `<script setup>` the `setup` phase replaces `beforeCreate`/`created`. Fetch initial data in `onMounted` (or with `async setup` + Suspense), and clean up timers, listeners and subscriptions in `onUnmounted`.",
+    "difficulty": "Beginner", "importance": "High",
+    "codeExample": "onMounted(() => window.addEventListener('resize', onResize));\nonUnmounted(() => window.removeEventListener('resize', onResize));",
+    "codeLanguage": "javascript", "output": null, "tags": ["lifecycle"]
+  },
+
+  {
+    "module": "tailwind", "category": "Fundamentals",
+    "title": "What is Tailwind CSS and what are the pros and cons of utility-first CSS?",
+    "shortAnswer": "Tailwind is a utility-first framework: you compose designs from small single-purpose classes directly in markup.",
+    "detailedAnswer": "**Pros:** no naming fatigue, no dead CSS (unused classes are never generated), consistent design tokens, fast iteration, small production CSS.\n\n**Cons:** long class lists in markup, a learning curve for class names, and the need for component abstraction (React/Vue components or `@apply`) to avoid repetition.",
+    "difficulty": "Beginner", "importance": "High",
+    "codeExample": "<button class=\"rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-500 focus:outline-none focus:ring-2\">\n  Save\n</button>",
+    "codeLanguage": "html", "output": null, "tags": ["utility-first", "css"]
+  },
+  {
+    "module": "tailwind", "category": "Responsive & states",
+    "title": "How do responsive design and state variants (hover, focus, dark) work in Tailwind?",
+    "shortAnswer": "Prefix a utility with a variant such as `md:`, `hover:` or `dark:`; breakpoints are mobile-first min-width queries.",
+    "detailedAnswer": "Unprefixed utilities apply to all sizes; `md:` applies from the medium breakpoint upwards. Variants stack (`dark:md:hover:bg-slate-800`). Dark mode uses either the `prefers-color-scheme` media query or a class/data-attribute strategy you control for a manual toggle.",
+    "difficulty": "Beginner", "importance": "High",
+    "codeExample": "<div class=\"grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4\">\n  <div class=\"bg-white p-4 hover:shadow-lg dark:bg-slate-900\">Card</div>\n</div>",
+    "codeLanguage": "html", "output": "1 column on mobile, 2 from md, 4 from lg",
+    "tags": ["responsive", "variants", "dark-mode"]
+  },
+  {
+    "module": "tailwind", "category": "Customisation",
+    "title": "How do you customise the design system in Tailwind (theme, arbitrary values, @apply)?",
+    "shortAnswer": "Extend the theme (tokens) rather than overriding it, use arbitrary values for one-offs, and extract components instead of overusing `@apply`.",
+    "detailedAnswer": "In Tailwind v4 theme tokens are defined in CSS with `@theme`; in v3 they live in `tailwind.config.js` under `theme.extend`. Arbitrary values like `w-[137px]` or `bg-[#1da1f2]` handle one-offs. `@apply` is best for third-party markup you can't add classes to; for your own UI prefer components.",
+    "difficulty": "Intermediate", "importance": "Medium",
+    "codeExample": "@import \"tailwindcss\";\n\n@theme {\n  --color-brand-500: #6366f1;\n  --font-display: \"Inter\", sans-serif;\n}",
+    "codeLanguage": "css", "output": null, "tags": ["theme", "customization"]
+  },
+  {
+    "module": "tailwind", "category": "Customisation",
+    "title": "How does Tailwind keep the production CSS file small?",
+    "shortAnswer": "It scans your source files and generates only the utility classes that you actually use (JIT).",
+    "detailedAnswer": "The engine reads template files, finds class-like strings and emits just those rules. Because it works on plain text, never build class names dynamically (`text-${color}-500`); use complete class names in lookup maps so they can be detected.",
+    "difficulty": "Intermediate", "importance": "Medium",
+    "codeExample": "// Bad: Tailwind cannot see these class names\nconst bad = `text-${color}-500`;\n\n// Good\nconst colors = { red: 'text-red-500', green: 'text-green-500' };\nconst good = colors[color];",
+    "codeLanguage": "javascript", "output": null, "tags": ["jit", "performance"]
+  },
+
+  {
+    "module": "laravel-php", "category": "PHP fundamentals",
+    "title": "What are the main differences between == and === in PHP, and what changed in PHP 8?",
+    "shortAnswer": "`==` compares after type juggling; `===` compares value and type. PHP 8 made string/number comparison more sensible.",
+    "detailedAnswer": "In PHP 7 `0 == \"abc\"` was true; PHP 8 compares a number with a non-numeric string as strings, so it is false. Always prefer `===`, and use `declare(strict_types=1);` so function arguments are not silently coerced.",
+    "difficulty": "Beginner", "importance": "High",
+    "codeExample": "<?php\nvar_dump(0 == 'abc');   // false in PHP 8 (true in PHP 7)\nvar_dump('1' == '01');  // true\nvar_dump('10' == '1e1'); // true\nvar_dump(100 == '1e2'); // true\nvar_dump(0 === '0');    // false",
+    "codeLanguage": "php", "output": "bool(false)\nbool(true)\nbool(true)\nbool(true)\nbool(false)",
+    "tags": ["php", "comparison", "types"]
+  },
+  {
+    "module": "laravel-php", "category": "Laravel basics",
+    "title": "Explain the Laravel request lifecycle.",
+    "shortAnswer": "Request hits `public/index.php`, the kernel boots providers and global middleware, the router dispatches to a controller, and the response travels back through middleware.",
+    "detailedAnswer": "1. `public/index.php` loads Composer autoload and bootstraps the app container.\n2. The HTTP kernel runs bootstrappers (config, exceptions, service providers).\n3. The request passes through global then route middleware.\n4. The router resolves the route and runs the controller or closure (with dependency injection).\n5. The response goes back out through middleware and is sent to the client; terminable middleware then runs.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": null, "codeLanguage": null, "output": null, "tags": ["laravel", "lifecycle", "middleware"]
+  },
+  {
+    "module": "laravel-php", "category": "Laravel basics",
+    "title": "What is Eloquent ORM and how do relationships and the N+1 problem work?",
+    "shortAnswer": "Eloquent is Laravel's Active Record ORM; the N+1 problem is solved with eager loading (`with()`).",
+    "detailedAnswer": "Each model maps to a table and offers relationship methods (`hasMany`, `belongsTo`, `belongsToMany`, `morphMany`). Looping over models and accessing a relationship lazily runs one query per row (N+1). Eager load with `with('relation')`, `load()` or `Model::preventLazyLoading()` in development to catch it.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "// N+1: 1 query for posts + 1 per post\n$posts = Post::all();\nforeach ($posts as $post) { echo $post->author->name; }\n\n// Eager loading: 2 queries total\n$posts = Post::with('author')->get();",
+    "codeLanguage": "php", "output": null, "tags": ["eloquent", "orm", "n+1"]
+  },
+  {
+    "module": "laravel-php", "category": "Laravel basics",
+    "title": "How do validation, form requests and middleware work in Laravel?",
+    "shortAnswer": "Validation rules can be applied inline or in a Form Request class; middleware filters HTTP requests before they reach the controller.",
+    "detailedAnswer": "Form Requests encapsulate `authorize()` and `rules()`, keeping controllers thin; failed validation redirects back with errors (or returns 422 JSON for APIs). Middleware (e.g. `auth`, `throttle`, `verified`) is registered on routes or groups and can inspect or reject a request.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "class StorePostRequest extends FormRequest\n{\n    public function rules(): array\n    {\n        return ['title' => 'required|max:255', 'body' => 'required'];\n    }\n}\n\nRoute::post('/posts', [PostController::class, 'store'])->middleware('auth');",
+    "codeLanguage": "php", "output": null, "tags": ["validation", "middleware"]
+  },
+  {
+    "module": "laravel-php", "category": "Laravel basics",
+    "title": "What are service container, service providers and facades?",
+    "shortAnswer": "The container resolves class dependencies automatically; providers register bindings at boot; facades give static-style access to container services.",
+    "detailedAnswer": "Type-hinting a class in a constructor or controller method lets the container build it (dependency injection). Bind interfaces to implementations in a service provider's `register()` method. Facades such as `Cache::get()` proxy to the underlying instance and can be mocked in tests.",
+    "difficulty": "Advanced", "importance": "Medium",
+    "codeExample": "$this->app->bind(PaymentGateway::class, StripeGateway::class);\n\npublic function __construct(private PaymentGateway $gateway) {}",
+    "codeLanguage": "php", "output": null, "tags": ["di", "container", "providers"]
+  },
+  {
+    "module": "laravel-php", "category": "Laravel basics",
+    "title": "How do queues, jobs and migrations work in Laravel?",
+    "shortAnswer": "Queues run slow work (mail, reports) in background workers; migrations are version control for the database schema.",
+    "detailedAnswer": "Dispatch a job (`SendWelcomeEmail::dispatch($user)`) and run `php artisan queue:work` (use Redis/SQS/database drivers, Horizon in production). Migrations (`php artisan make:migration`, `migrate`, `migrate:rollback`) describe schema changes in code so every environment stays in sync.",
+    "difficulty": "Intermediate", "importance": "Medium",
+    "codeExample": "Schema::create('posts', function (Blueprint $table) {\n    $table->id();\n    $table->foreignId('user_id')->constrained()->cascadeOnDelete();\n    $table->string('title');\n    $table->timestamps();\n});",
+    "codeLanguage": "php", "output": null, "tags": ["queues", "migrations"]
+  },
+
+  {
+    "module": "nodejs", "category": "Runtime",
+    "title": "How does the Node.js event loop differ from the browser event loop?",
+    "shortAnswer": "Node's loop (libuv) has phases — timers, pending callbacks, poll, check, close — and adds `process.nextTick` and `setImmediate`.",
+    "detailedAnswer": "`process.nextTick` callbacks run before promise microtasks, immediately after the current operation. `setImmediate` runs in the *check* phase right after I/O polling, so inside an I/O callback it always fires before `setTimeout(fn, 0)`. CPU-heavy work blocks the loop: move it to `worker_threads`, a child process or a queue.",
+    "difficulty": "Advanced", "importance": "High",
+    "codeExample": "setTimeout(() => console.log('timeout'), 0);\nsetImmediate(() => console.log('immediate'));\nprocess.nextTick(() => console.log('nextTick'));\nPromise.resolve().then(() => console.log('promise'));\nconsole.log('sync');",
+    "codeLanguage": "javascript", "output": "sync\nnextTick\npromise\ntimeout\nimmediate",
+    "tags": ["event-loop", "libuv", "async"]
+  },
+  {
+    "module": "nodejs", "category": "Runtime",
+    "title": "What are streams and buffers in Node.js and why use them?",
+    "shortAnswer": "Streams process data in chunks instead of loading everything into memory; buffers hold raw binary data.",
+    "detailedAnswer": "There are readable, writable, duplex and transform streams. Use `pipeline()` (from `node:stream/promises`) to connect them with proper error handling and back-pressure. Streams make it possible to serve or transform multi-gigabyte files with constant memory.",
+    "difficulty": "Advanced", "importance": "Medium",
+    "codeExample": "import { createReadStream, createWriteStream } from 'node:fs';\nimport { createGzip } from 'node:zlib';\nimport { pipeline } from 'node:stream/promises';\n\nawait pipeline(\n  createReadStream('big.log'),\n  createGzip(),\n  createWriteStream('big.log.gz'),\n);",
+    "codeLanguage": "javascript", "output": null, "tags": ["streams", "buffers", "performance"]
+  },
+  {
+    "module": "nodejs", "category": "Runtime",
+    "title": "CommonJS vs ES modules in Node.js — what are the differences?",
+    "shortAnswer": "CommonJS uses `require`/`module.exports` and loads synchronously; ES modules use `import`/`export`, load asynchronously and support top-level await.",
+    "detailedAnswer": "Node picks the system from the file extension (`.mjs`/`.cjs`) or the `\"type\"` field in package.json. ESM has no `__dirname` (use `import.meta.url`), exports are live bindings, and imports are statically analysable so tools can tree-shake.",
+    "difficulty": "Intermediate", "importance": "Medium",
+    "codeExample": "// CommonJS\nconst fs = require('fs');\nmodule.exports = { read };\n\n// ESM\nimport fs from 'node:fs';\nexport function read() {}",
+    "codeLanguage": "javascript", "output": null, "tags": ["modules", "commonjs", "esm"]
+  },
+  {
+    "module": "nodejs", "category": "Runtime",
+    "title": "How do you scale a Node.js application?",
+    "shortAnswer": "Run multiple processes (cluster / PM2 / containers) behind a load balancer, keep servers stateless and offload CPU work.",
+    "detailedAnswer": "Node runs JavaScript on one thread, so use the `cluster` module or a process manager to use all cores, or scale horizontally with containers. Externalise sessions to Redis, cache aggressively, use queues for background work and `worker_threads` for CPU-bound tasks.",
+    "difficulty": "Advanced", "importance": "Medium",
+    "codeExample": null, "codeLanguage": null, "output": null, "tags": ["scalability", "cluster"]
+  },
+
+  {
+    "module": "express", "category": "Middleware",
+    "title": "What is middleware in Express and how do you write error-handling middleware?",
+    "shortAnswer": "Middleware is a function `(req, res, next)` that can modify the request/response or end the cycle; error middleware has four arguments `(err, req, res, next)`.",
+    "detailedAnswer": "Middleware runs in the order it is registered: parsers, CORS, auth, routes, then the error handler last. Call `next()` to continue or `next(err)` to jump to the error handler. In Express 4, async errors must be forwarded with `next(err)` (or a wrapper); Express 5 forwards rejected promises automatically.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "app.use(express.json());\n\napp.get('/users/:id', async (req, res, next) => {\n  try {\n    res.json(await db.getUser(req.params.id));\n  } catch (err) {\n    next(err);\n  }\n});\n\napp.use((err, req, res, next) => {\n  console.error(err);\n  res.status(err.status || 500).json({ error: err.message });\n});",
+    "codeLanguage": "javascript", "output": null, "tags": ["middleware", "errors", "express"]
+  },
+  {
+    "module": "express", "category": "Security",
+    "title": "How would you implement secure JWT authentication with role-based access in Express?",
+    "shortAnswer": "Hash passwords with bcrypt, issue a short-lived signed JWT in an HttpOnly cookie, verify it in middleware and check the role on every protected route.",
+    "detailedAnswer": "Authorisation must be enforced on the server: hiding buttons in the UI is not security. Add `helmet`, CORS restricted to known origins, rate limiting on login, input validation (zod/joi) and parameterised SQL queries.",
+    "difficulty": "Advanced", "importance": "High",
+    "codeExample": "const requireRole = (role) => (req, res, next) => {\n  const token = req.cookies.token;\n  if (!token) return res.status(401).json({ error: 'Not authenticated' });\n  try {\n    const user = jwt.verify(token, process.env.JWT_SECRET);\n    if (user.role !== role) return res.status(403).json({ error: 'Forbidden' });\n    req.user = user;\n    next();\n  } catch {\n    res.status(401).json({ error: 'Invalid token' });\n  }\n};\n\napp.delete('/api/questions/:id', requireRole('admin'), handler);",
+    "codeLanguage": "javascript", "output": null, "tags": ["jwt", "auth", "rbac", "security"]
+  },
+  {
+    "module": "express", "category": "Routing",
+    "title": "How do you structure a scalable Express project?",
+    "shortAnswer": "Separate routes, controllers/services, data access and config; validate input at the edge and centralise error handling.",
+    "detailedAnswer": "A common layout: `routes/` (URL → handler), `controllers/` or handlers (HTTP concerns), `services/` (business logic), `db/` (queries), `middleware/`, `config/`. Keep handlers thin, make services testable without HTTP and load configuration from environment variables.",
+    "difficulty": "Intermediate", "importance": "Medium",
+    "codeExample": null, "codeLanguage": null, "output": null, "tags": ["architecture", "express"]
+  },
+
+  {
+    "module": "sql-postgresql", "category": "Practice queries",
+    "title": "Write a query to find the second highest salary.",
+    "shortAnswer": "Use `DENSE_RANK()` (or `OFFSET 1` on distinct salaries) to get the second-highest distinct value.",
+    "detailedAnswer": "`ORDER BY salary DESC LIMIT 1 OFFSET 1` fails when salaries are duplicated unless you apply `DISTINCT`. A window function handles ties and generalises to the Nth highest value.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "SELECT DISTINCT salary\nFROM employees\nORDER BY salary DESC\nLIMIT 1 OFFSET 1;\n\n-- generic Nth highest per department\nSELECT * FROM (\n  SELECT e.*, DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rnk\n  FROM employees e\n) t WHERE rnk = 2;",
+    "codeLanguage": "sql", "output": null, "tags": ["sql", "window-functions"]
+  },
+  {
+    "module": "sql-postgresql", "category": "Practice queries",
+    "title": "What is the difference between INNER, LEFT, RIGHT and FULL JOIN?",
+    "shortAnswer": "INNER returns only matching rows; LEFT keeps all left rows; RIGHT keeps all right rows; FULL keeps everything from both sides.",
+    "detailedAnswer": "Unmatched columns are filled with `NULL`. A common use of LEFT JOIN + `WHERE right.id IS NULL` is finding rows without a related record (an anti-join).",
+    "difficulty": "Beginner", "importance": "High",
+    "codeExample": "-- customers with no orders\nSELECT c.id, c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;",
+    "codeLanguage": "sql", "output": null, "tags": ["joins", "sql"]
+  },
+  {
+    "module": "sql-postgresql", "category": "PostgreSQL specifics",
+    "title": "How do you read an EXPLAIN ANALYZE plan and when do indexes help?",
+    "shortAnswer": "`EXPLAIN ANALYZE` runs the query and shows the real plan, timing and row counts; indexes help selective filters, joins and sorts.",
+    "detailedAnswer": "Look for sequential scans on large tables, big gaps between estimated and actual rows (stale statistics → `ANALYZE`) and expensive sorts. B-tree is the default; use GIN for `jsonb`, arrays and full-text, partial indexes for a subset of rows, and composite indexes ordered by selectivity and query pattern. Every index slows writes and uses disk.",
+    "difficulty": "Advanced", "importance": "High",
+    "codeExample": "CREATE INDEX idx_orders_customer_created ON orders (customer_id, created_at DESC);\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM orders\nWHERE customer_id = 42\nORDER BY created_at DESC\nLIMIT 20;",
+    "codeLanguage": "sql", "output": null, "tags": ["indexes", "performance", "postgresql"]
+  },
+  {
+    "module": "sql-postgresql", "category": "PostgreSQL specifics",
+    "title": "What are transaction isolation levels in PostgreSQL?",
+    "shortAnswer": "Read Committed (default), Repeatable Read and Serializable; they trade concurrency for protection against anomalies.",
+    "detailedAnswer": "PostgreSQL uses MVCC, so readers never block writers. Read Committed sees data committed before each statement; Repeatable Read uses a snapshot for the whole transaction; Serializable detects conflicts and may abort a transaction, so your code must retry on serialization failures (SQLSTATE 40001). Dirty reads are never possible.",
+    "difficulty": "Advanced", "importance": "Medium",
+    "codeExample": "BEGIN ISOLATION LEVEL REPEATABLE READ;\nSELECT balance FROM accounts WHERE id = 1;\nUPDATE accounts SET balance = balance - 100 WHERE id = 1;\nCOMMIT;",
+    "codeLanguage": "sql", "output": null, "tags": ["transactions", "mvcc", "acid"]
+  },
+  {
+    "module": "sql-postgresql", "category": "PostgreSQL specifics",
+    "title": "When would you use JSONB in PostgreSQL?",
+    "shortAnswer": "For semi-structured attributes that vary per row, while keeping core relational fields in normal columns.",
+    "detailedAnswer": "JSONB is stored in a binary format, supports GIN indexes and operators like `->`, `->>`, `@>` and `?`. Don't hide data you join, filter and constrain heavily inside JSONB; model it as columns.",
+    "difficulty": "Intermediate", "importance": "Medium",
+    "codeExample": "CREATE INDEX idx_events_payload ON events USING GIN (payload);\n\nSELECT * FROM events WHERE payload @> '{\"type\": \"signup\"}';",
+    "codeLanguage": "sql", "output": null, "tags": ["jsonb", "indexes"]
+  },
+
+  {
+    "module": "git-cicd", "category": "Git commands",
+    "title": "Explain git merge vs git rebase, and when to use each.",
+    "shortAnswer": "Merge preserves history with a merge commit; rebase rewrites your commits on top of another branch for a linear history.",
+    "detailedAnswer": "Never rebase commits that others have already pulled (shared history). A common workflow: rebase your feature branch onto `main` locally, then merge via pull request (or squash merge).",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "git checkout feature\ngit fetch origin\ngit rebase origin/main\n# resolve conflicts, then\ngit rebase --continue\ngit push --force-with-lease",
+    "codeLanguage": "bash", "output": null, "tags": ["git", "merge", "rebase"]
+  },
+  {
+    "module": "git-cicd", "category": "CI/CD",
+    "title": "Write a simple CI pipeline that installs, lints, tests and builds a Node app (GitHub Actions).",
+    "shortAnswer": "Define a workflow triggered on push and pull request with jobs that check out code, set up Node with caching, and run the npm scripts.",
+    "detailedAnswer": "Keep pipelines fast with dependency caching and parallel jobs, fail early with lint/tests, store secrets in the platform's secret store, and add a separate deploy job gated on the `main` branch.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "name: CI\non:\n  push: { branches: [main] }\n  pull_request:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22, cache: npm }\n      - run: npm ci\n      - run: npm run lint\n      - run: npm test\n      - run: npm run build",
+    "codeLanguage": "yaml", "output": null, "tags": ["ci-cd", "github-actions"]
+  },
+  {
+    "module": "git-cicd", "category": "Docker",
+    "title": "Write a production Dockerfile for a Node.js app using a multi-stage build.",
+    "shortAnswer": "Build in one stage with dev dependencies, then copy only the build output and production dependencies into a slim runtime image.",
+    "detailedAnswer": "Multi-stage builds shrink images and reduce attack surface. Run as a non-root user, pin base image versions, use `.dockerignore`, and order layers so dependency installs are cached.",
+    "difficulty": "Intermediate", "importance": "Medium",
+    "codeExample": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:22-alpine\nWORKDIR /app\nENV NODE_ENV=production\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY --from=build /app/dist ./dist\nUSER node\nCMD [\"node\", \"dist/index.js\"]",
+    "codeLanguage": "dockerfile", "output": null, "tags": ["docker", "deployment"]
+  },
+
+  {
+    "module": "aws-azure", "category": "AWS",
+    "title": "Which AWS services would you use to host a full-stack React + Node + PostgreSQL app?",
+    "shortAnswer": "S3 + CloudFront for the static frontend, ECS/Fargate, Elastic Beanstalk or EC2 for the API, and RDS for PostgreSQL.",
+    "detailedAnswer": "Add Route 53 (DNS), ACM (TLS certificates), an Application Load Balancer, Secrets Manager/SSM for configuration, CloudWatch for logs and alarms, and IAM roles with least privilege. Azure equivalents: Static Web Apps/Blob + Front Door, App Service or Container Apps, Azure Database for PostgreSQL, Key Vault, Application Insights.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": null, "codeLanguage": null, "output": null, "tags": ["aws", "hosting", "architecture"]
+  },
+  {
+    "module": "aws-azure", "category": "AWS",
+    "title": "What is IAM and what is the principle of least privilege?",
+    "shortAnswer": "IAM controls who (users, roles) can do what (actions) on which resources; least privilege means granting only the permissions required.",
+    "detailedAnswer": "Prefer roles with temporary credentials over long-lived access keys, enable MFA, scope policies to specific resources, and audit with CloudTrail. Azure's equivalent is Entra ID + RBAC role assignments.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": [\"s3:GetObject\"],\n    \"Resource\": \"arn:aws:s3:::my-bucket/*\"\n  }]\n}",
+    "codeLanguage": "json", "output": null, "tags": ["iam", "security", "cloud"]
+  },
+  {
+    "module": "aws-azure", "category": "Azure",
+    "title": "What is the difference between Azure Functions, App Service and Container Apps?",
+    "shortAnswer": "Functions are event-driven serverless code, App Service hosts always-on web apps, and Container Apps runs containers with serverless scaling.",
+    "detailedAnswer": "Choose Functions for short event handlers (queues, timers, webhooks) billed by execution; App Service for conventional web apps/APIs with deployment slots; Container Apps/AKS when you need containers, microservices or scale-to-zero.",
+    "difficulty": "Intermediate", "importance": "Medium",
+    "codeExample": null, "codeLanguage": null, "output": null, "tags": ["azure", "serverless"]
+  },
+
+  {
+    "module": "typescript", "category": "Practical examples",
+    "title": "Show how to use generics and utility types (Partial, Pick, Omit, Record) in a real example.",
+    "shortAnswer": "Generics let a function or type work with many types while staying type-safe; utility types derive new types from existing ones.",
+    "detailedAnswer": "`Partial<T>` makes all props optional (good for update payloads), `Pick<T, K>` and `Omit<T, K>` select or remove props, `Record<K, V>` builds a map type, `ReturnType<F>` extracts a function's return type. Constrain generics with `extends` to keep access to required members.",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "interface User { id: number; name: string; email: string; role: 'admin' | 'user' }\n\ntype UpdateUser = Partial<Omit<User, 'id'>>;\ntype PublicUser = Pick<User, 'id' | 'name'>;\ntype ByRole = Record<User['role'], User[]>;\n\nfunction getProp<T, K extends keyof T>(obj: T, key: K): T[K] {\n  return obj[key];\n}\n\nconst u: User = { id: 1, name: 'Ishita', email: 'i@x.com', role: 'admin' };\nconst name = getProp(u, 'name'); // string",
+    "codeLanguage": "typescript", "output": null, "tags": ["generics", "utility-types"]
+  },
+  {
+    "module": "typescript", "category": "Practical examples",
+    "title": "What are discriminated unions and type narrowing?",
+    "shortAnswer": "A union whose members share a literal-typed discriminant property lets TypeScript narrow the type inside `switch`/`if` checks.",
+    "detailedAnswer": "Add an exhaustiveness check with `never` so adding a new variant produces a compile error wherever it is unhandled. Other narrowing tools: `typeof`, `instanceof`, `in`, truthiness checks and user-defined type guards (`x is Foo`).",
+    "difficulty": "Intermediate", "importance": "High",
+    "codeExample": "type Shape =\n  | { kind: 'circle'; radius: number }\n  | { kind: 'rect'; w: number; h: number };\n\nfunction area(s: Shape): number {\n  switch (s.kind) {\n    case 'circle': return Math.PI * s.radius ** 2;\n    case 'rect': return s.w * s.h;\n    default: { const _exhaustive: never = s; return _exhaustive; }\n  }\n}",
+    "codeLanguage": "typescript", "output": null, "tags": ["unions", "narrowing"]
+  },
+
+  {
+    "module": "html-css", "category": "Practical examples",
+    "title": "How do you center a div horizontally and vertically? Show multiple approaches.",
+    "shortAnswer": "Use Flexbox or Grid (`place-items: center`); absolute positioning with transform is the older alternative.",
+    "detailedAnswer": "Flexbox and Grid are the modern, robust solutions. `margin: auto` centres block elements horizontally only (or both axes inside a flex/grid container).",
+    "difficulty": "Beginner", "importance": "High",
+    "codeExample": "/* Flexbox */\n.parent { display: flex; justify-content: center; align-items: center; min-height: 100vh; }\n\n/* Grid */\n.parent { display: grid; place-items: center; min-height: 100vh; }\n\n/* Absolute */\n.child { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }",
+    "codeLanguage": "css", "output": null, "tags": ["flexbox", "grid", "layout"]
+  },
+  {
+    "module": "system-design", "category": "Practical examples",
+    "title": "Design a URL shortener.",
+    "shortAnswer": "Generate a unique short code per URL, store the mapping in a key-value store or SQL table, redirect with HTTP 301/302, and cache hot links.",
+    "detailedAnswer": "**API:** `POST /urls {longUrl}` → `{shortCode}`; `GET /:code` → redirect.\n\n**ID generation:** base62 of an auto-increment/Snowflake ID (no collisions) or a random 7-char code with a uniqueness check.\n\n**Storage:** `code (PK) → long_url, created_at, expires_at, owner_id`; read-heavy, so put Redis in front and a CDN/edge for redirects.\n\n**Scaling:** stateless web servers behind a load balancer, shard by code, async analytics via a queue.\n\n**Trade-offs:** 301 is cacheable (less load, no analytics), 302 is not (full analytics).",
+    "difficulty": "Advanced", "importance": "High",
+    "codeExample": null, "codeLanguage": null, "output": null, "tags": ["system-design", "caching", "scalability"]
+  }
+]

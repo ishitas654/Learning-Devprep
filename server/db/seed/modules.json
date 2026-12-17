@@ -1,0 +1,15 @@
+[
+  { "name": "JavaScript", "slug": "javascript", "icon": "braces", "color": "#f7c948", "description": "Core language, async, ES6+, coding problems and polyfills." },
+  { "name": "React.js", "slug": "react", "icon": "atom", "color": "#38bdf8", "description": "Components, hooks, state, performance and testing." },
+  { "name": "Vue.js", "slug": "vue", "icon": "triangle", "color": "#34d399", "description": "Reactivity, Composition API, components and Pinia." },
+  { "name": "TypeScript", "slug": "typescript", "icon": "file-type", "color": "#3b82f6", "description": "Type system, generics, utility types and tooling." },
+  { "name": "HTML & CSS", "slug": "html-css", "icon": "layout", "color": "#fb923c", "description": "Semantic HTML, layout, responsive design and browser internals." },
+  { "name": "Tailwind CSS", "slug": "tailwind", "icon": "wind", "color": "#22d3ee", "description": "Utility-first workflow, theming, variants and best practices." },
+  { "name": "Node.js", "slug": "nodejs", "icon": "server", "color": "#4ade80", "description": "Runtime, event loop, streams, modules and backend concepts." },
+  { "name": "Express.js", "slug": "express", "icon": "route", "color": "#a1a1aa", "description": "REST APIs, middleware, auth, validation and error handling." },
+  { "name": "Laravel / PHP", "slug": "laravel-php", "icon": "flame", "color": "#f87171", "description": "PHP fundamentals, Eloquent, routing, middleware and queues." },
+  { "name": "SQL / PostgreSQL", "slug": "sql-postgresql", "icon": "database", "color": "#60a5fa", "description": "Queries, joins, indexes, transactions and data modelling." },
+  { "name": "System Design", "slug": "system-design", "icon": "network", "color": "#c084fc", "description": "Architecture, scalability, trade-offs and senior scenarios." },
+  { "name": "Git & CI/CD", "slug": "git-cicd", "icon": "git-branch", "color": "#f472b6", "description": "Git workflows, pipelines, Docker and deployment." },
+  { "name": "AWS / Azure", "slug": "aws-azure", "icon": "cloud", "color": "#2dd4bf", "description": "Cloud fundamentals, storage, hosting and managed services." }
+]

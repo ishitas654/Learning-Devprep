@@ -1,13 +1,22 @@
 {
   "framework": null,
-  "installCommand": "npm run install:all",
+  "installCommand": "npm install --include=dev && npm --prefix server install --include=dev && npm --prefix client install --include=dev",
   "buildCommand": "npm run build",
   "outputDirectory": "client/dist",
   "functions": {
-    "api/index.mjs": { "maxDuration": 30, "includeFiles": "server/dist/**" }
+    "api/index.mjs": {
+      "maxDuration": 30,
+      "includeFiles": "server/dist/**"
+    }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.mjs" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.mjs"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ]
 }

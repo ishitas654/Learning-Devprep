@@ -4,3 +4,6 @@ dist/
 .pgdata/
 *.log
 .DS_Store
+
+.env.vercel
+**/.env.vercel
